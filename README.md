@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zgndia/zefork/releases/latest"><img src="https://img.shields.io/github/v/release/zgndia/zefork?label=Install%20Latest&amp;style=for-the-badge&amp;color=5c8dff&amp;logo=windows" alt="Install latest ZeFork release"></a>
+  <a href="https://github.com/zgndia/zefork/releases/latest"><img src="https://img.shields.io/badge/Install_Latest-GitHub_Releases-5c8dff?style=for-the-badge" alt="Install latest ZeFork release"></a>
   <a href="#scoop"><img src="https://img.shields.io/badge/Scoop-glazefork%2Fzefork-0d244f?style=for-the-badge" alt="Install via Scoop"></a>
 </p>
 
