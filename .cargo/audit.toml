@@ -1,5 +1,11 @@
 [advisories]
-# RUSTSEC-2026-0258: h2 0.4.x is patched (>=0.4.21). h2 0.3.27 remains pinned
-# by rocket 0.5.1 -> hyper 0.14.32, which only binds loopback HTTP/1.1 without
-# TLS/HTTP2 in ZeFork's local asset server. Remove once rocket upgrades to hyper 1.
-ignore = ["RUSTSEC-2026-0258"]
+ignore = [
+  # h2 0.4.x is patched (>=0.4.21). h2 0.3.27 remains pinned by rocket 0.5.1 ->
+  # hyper 0.14.32, which only binds loopback HTTP/1.1 without TLS/HTTP2 in
+  # ZeFork's local asset server. Remove once rocket upgrades to hyper 1.
+  "RUSTSEC-2026-0258",
+  # zbus is pulled only on Linux by tauri-plugin-single-instance 2.4.0 (not
+  # compiled on Windows) and the fix requires zbus >=6.9.0. Remove once
+  # tauri-plugin-single-instance upgrades to zbus 6.x.
+  "RUSTSEC-2026-0724",
+]
