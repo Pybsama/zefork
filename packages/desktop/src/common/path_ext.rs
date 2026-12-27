@@ -129,3 +129,52 @@ impl PathExt for Path {
     self.to_string_lossy().to_string()
   }
 }
+
+#[cfg(test)]
+mod tests {
+  use std::{
+    fs,
+    path::{Path, PathBuf},
+  };
+
+  use super::PathExt;
+
+  #[test]
+  fn to_relative_normalizes_and_rejects_outside_base() {
+    let base = Path::new("C:\\work\\pack");
+    assert_eq!(
+      Path::new("C:\\work\\pack\\sub\\file.json")
+        .to_relative(base)
+        .unwrap(),
+      PathBuf::from("sub/file.json")
+    );
+    assert_eq!(
+      Path::new("sub\\file.json").to_relative(base).unwrap(),
+      PathBuf::from("sub/file.json")
+    );
+    assert!(Path::new("D:\\other\\file.json").to_relative(base).is_err());
+  }
+
+  #[test]
+  fn canonicalize_pretty_and_to_absolute_resolve_existing_file() {
+    let dir = std::env::temp_dir()
+      .join(format!("zefork-path-test-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("config.json");
+    fs::write(&file, "{}").unwrap();
+
+    let abs = Path::new("config.json").to_absolute(&dir);
+    let pretty = file.canonicalize_pretty();
+    let _ = fs::remove_dir_all(&dir);
+
+    let abs = abs.unwrap();
+    let pretty = pretty.unwrap();
+    assert_eq!(abs, pretty);
+    assert_eq!(
+      pretty.to_unicode_string(),
+      pretty.to_string_lossy().to_string()
+    );
+    #[cfg(windows)]
+    assert!(!pretty.to_unicode_string().starts_with("\\\\?\\"));
+  }
+}

@@ -367,3 +367,77 @@ fn sanitize_name(name: &str) -> String {
     sanitized
   }
 }
+
+#[cfg(test)]
+mod tests {
+  use std::{fs, path::PathBuf};
+
+  use super::{
+    apply_config_migrations, parse_legacy_path, sanitize_name,
+    StartupConfigFormat,
+  };
+  use crate::app_settings::StartupConfig;
+
+  #[test]
+  fn sanitize_name_enforces_schema_rules() {
+    assert_eq!(sanitize_name("My Pack!"), "my_pack_");
+    assert_eq!(sanitize_name("_bad"), "x_bad");
+    assert_eq!(sanitize_name("a"), "a_");
+    assert_eq!(sanitize_name(&"a".repeat(40)).len(), 28);
+  }
+
+  #[test]
+  fn parses_legacy_paths_and_startup_config_formats() {
+    assert_eq!(
+      parse_legacy_path(
+        PathBuf::from("./my-pack/bar.zebar.json").as_path()
+      )
+      .unwrap(),
+      ("my-pack".to_string(), "bar".to_string())
+    );
+
+    let from_str: StartupConfig =
+      StartupConfigFormat::String("my-pack/bar.zebar.json".into())
+        .try_into()
+        .unwrap();
+    assert_eq!(from_str.pack, "my-pack");
+    assert_eq!(from_str.widget, "bar");
+    assert_eq!(from_str.preset, "default");
+
+    let from_obj: StartupConfig = StartupConfigFormat::Object {
+      path: PathBuf::from("my-pack/bar.zebar.json"),
+      preset: "top".into(),
+    }
+    .try_into()
+    .unwrap();
+    assert_eq!(from_obj.preset, "top");
+
+    let current = StartupConfig {
+      pack: "starter".into(),
+      widget: "with-glazewm".into(),
+      preset: "default".into(),
+    };
+    let round_trip: StartupConfig =
+      StartupConfigFormat::Current(current.clone())
+        .try_into()
+        .unwrap();
+    assert_eq!(round_trip, current);
+  }
+
+  #[test]
+  fn apply_config_migrations_is_idempotent() {
+    let dir = std::env::temp_dir()
+      .join(format!("zefork-mig-test-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&dir).unwrap();
+    let migration_file = dir.join(".migrations.json");
+
+    apply_config_migrations(&dir, &migration_file).unwrap();
+    let first = fs::read_to_string(&migration_file).unwrap();
+
+    apply_config_migrations(&dir, &migration_file).unwrap();
+    let second = fs::read_to_string(&migration_file).unwrap();
+
+    let _ = fs::remove_dir_all(&dir);
+    assert_eq!(first, second);
+  }
+}

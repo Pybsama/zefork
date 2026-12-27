@@ -41,3 +41,32 @@ pub fn to_iec_bytes(bytes: f64) -> (f64, String) {
     IEC_UNITS[exponent as usize].into(),
   )
 }
+
+#[cfg(test)]
+mod tests {
+  use super::{to_iec_bytes, to_si_bytes};
+
+  #[test]
+  fn converts_si_bytes_across_scales_and_bounds() {
+    assert_eq!(to_si_bytes(0.0), (0.0, "B".into()));
+    assert_eq!(to_si_bytes(0.5), (0.5, "B".into()));
+    assert_eq!(to_si_bytes(-0.5), (-0.5, "B".into()));
+    assert_eq!(to_si_bytes(1500.0), (1.5, "kB".into()));
+    assert_eq!(to_si_bytes(-1500.0), (-1.5, "kB".into()));
+    assert_eq!(to_si_bytes(2_000_000.0), (2.0, "MB".into()));
+    assert_eq!(to_si_bytes(3_000_000_000.0), (3.0, "GB".into()));
+    assert_eq!(to_si_bytes(1e30).1, "YB");
+  }
+
+  #[test]
+  fn converts_iec_bytes_across_scales_and_bounds() {
+    assert_eq!(to_iec_bytes(0.0), (0.0, "B".into()));
+    assert_eq!(to_iec_bytes(1.0), (1.0, "B".into()));
+    assert_eq!(to_iec_bytes(-1.0), (-1.0, "B".into()));
+    assert_eq!(to_iec_bytes(2048.0), (2.0, "KiB".into()));
+    assert_eq!(to_iec_bytes(-2048.0), (-2.0, "KiB".into()));
+    assert_eq!(to_iec_bytes(1024.0_f64.powi(2)), (1.0, "MiB".into()));
+    assert_eq!(to_iec_bytes(1024.0_f64.powi(3)), (1.0, "GiB".into()));
+    assert_eq!(to_iec_bytes(1024.0_f64.powi(10)).1, "YiB");
+  }
+}

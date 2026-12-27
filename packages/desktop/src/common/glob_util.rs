@@ -58,3 +58,50 @@ pub fn matched_paths(
 
   Ok(matched_files)
 }
+
+#[cfg(test)]
+mod tests {
+  use std::{fs, path::Path};
+
+  use super::{is_match, matched_paths};
+
+  #[test]
+  fn is_match_handles_empty_valid_and_invalid_patterns() {
+    assert!(!is_match(Path::new("a.html"), &[]).unwrap());
+    assert!(is_match(
+      Path::new("sub/widget.html"),
+      &["**/*.html".to_string()],
+    )
+    .unwrap());
+    assert!(
+      !is_match(Path::new("style.css"), &["*.html".to_string()]).unwrap()
+    );
+    assert!(
+      is_match(Path::new("a.html"), &["[unclosed".to_string()]).is_err()
+    );
+  }
+
+  #[test]
+  fn matched_paths_collects_nested_matching_files_only() {
+    let dir = std::env::temp_dir()
+      .join(format!("zefork-glob-test-{}", uuid::Uuid::new_v4()));
+    let nested = dir.join("sub");
+    fs::create_dir_all(&nested).unwrap();
+    let html_file = dir.join("index.html");
+    let nested_css = nested.join("styles.css");
+    let ignored_txt = nested.join("notes.txt");
+    fs::write(&html_file, "").unwrap();
+    fs::write(&nested_css, "").unwrap();
+    fs::write(&ignored_txt, "").unwrap();
+
+    let matches =
+      matched_paths(&dir, &["*.html".to_string(), "**/*.css".to_string()]);
+    let _ = fs::remove_dir_all(&dir);
+    let matches = matches.unwrap();
+
+    assert!(matches.contains(&html_file));
+    assert!(matches.contains(&nested_css));
+    assert!(!matches.contains(&ignored_txt));
+    assert!(!matches.contains(&nested));
+  }
+}

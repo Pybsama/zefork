@@ -106,3 +106,73 @@ impl Default for LengthValue {
     }
   }
 }
+
+#[cfg(test)]
+mod tests {
+  use std::str::FromStr;
+
+  use super::{LengthUnit, LengthValue};
+
+  #[test]
+  fn parses_valid_and_rejects_invalid_length_values() {
+    assert_eq!(
+      LengthValue::from_str("100px").unwrap(),
+      LengthValue {
+        amount: 100.0,
+        unit: LengthUnit::Pixel,
+      }
+    );
+    assert_eq!(
+      LengthValue::from_str("50.5%").unwrap(),
+      LengthValue {
+        amount: 50.5,
+        unit: LengthUnit::Percentage,
+      }
+    );
+    assert_eq!(
+      LengthValue::from_str("-12px").unwrap(),
+      LengthValue {
+        amount: -12.0,
+        unit: LengthUnit::Pixel,
+      }
+    );
+    assert_eq!(
+      LengthValue::from_str("24").unwrap(),
+      LengthValue {
+        amount: 24.0,
+        unit: LengthUnit::Pixel,
+      }
+    );
+    assert!(LengthValue::from_str("abc").is_err());
+    assert!(LengthValue::from_str("").is_err());
+  }
+
+  #[test]
+  fn converts_and_serializes_length_values() {
+    let px = LengthValue {
+      amount: 48.0,
+      unit: LengthUnit::Pixel,
+    };
+    let pct = LengthValue {
+      amount: 25.0,
+      unit: LengthUnit::Percentage,
+    };
+
+    assert_eq!(px.to_px(1000), 48);
+    assert_eq!(px.to_px_scaled(1000, 1.5), 72);
+    assert_eq!(pct.to_px(800), 200);
+    assert_eq!(pct.to_px_scaled(800, 2.0), 200);
+    assert_eq!(LengthValue::default().to_px(500), 0);
+
+    let px_json = serde_json::to_string(&px).unwrap();
+    assert_eq!(px_json, "\"48px\"");
+    assert_eq!(serde_json::from_str::<LengthValue>(&px_json).unwrap(), px);
+
+    let pct_json = serde_json::to_string(&pct).unwrap();
+    assert_eq!(pct_json, "\"25%\"");
+    assert_eq!(
+      serde_json::from_str::<LengthValue>(&pct_json).unwrap(),
+      pct
+    );
+  }
+}

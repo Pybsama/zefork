@@ -851,3 +851,36 @@ const fn default_bool<const V: bool>() -> bool {
 fn default_preset_name() -> String {
   "default".into()
 }
+
+#[cfg(test)]
+mod tests {
+  use super::WidgetPackConfig;
+  use crate::common::{LengthUnit, LengthValue};
+
+  #[test]
+  fn starter_pack_has_consistent_heights_and_no_shell_privileges() {
+    let raw = include_str!("../../../resources/starter/zpack.json");
+    let config: WidgetPackConfig =
+      serde_json::from_str(raw).expect("starter zpack.json should parse");
+
+    assert_eq!(config.name, "starter");
+    assert_eq!(config.repository_url, "https://github.com/zgndia/zefork");
+    assert_eq!(config.widgets.len(), 3);
+
+    for name in ["vanilla", "with-glazewm", "with-komorebi"] {
+      let widget = config
+        .widgets
+        .iter()
+        .find(|w| w.name == name)
+        .unwrap_or_else(|| panic!("missing starter widget {name}"));
+      assert!(widget.privileges.shell_commands.is_empty());
+      assert_eq!(
+        widget.presets[0].placement.height,
+        LengthValue {
+          amount: 48.0,
+          unit: LengthUnit::Pixel,
+        }
+      );
+    }
+  }
+}

@@ -241,4 +241,44 @@ mod tests {
     assert_eq!(retry_delay(5_000, 10), Duration::from_secs(5));
     assert_eq!(retry_delay(0, 1), Duration::ZERO);
   }
+
+  #[test]
+  fn converts_celsius_to_fahrenheit() {
+    use super::WeatherProvider;
+    assert_eq!(WeatherProvider::celsius_to_fahrenheit(0.0), 32.0);
+    assert_eq!(WeatherProvider::celsius_to_fahrenheit(100.0), 212.0);
+    assert_eq!(WeatherProvider::celsius_to_fahrenheit(-40.0), -40.0);
+  }
+
+  #[test]
+  fn maps_wmo_codes_for_day_and_night() {
+    use super::{WeatherProvider, WeatherStatus};
+    let cases = [
+      (0, WeatherStatus::ClearDay, WeatherStatus::ClearNight),
+      (25, WeatherStatus::CloudyDay, WeatherStatus::CloudyNight),
+      (
+        55,
+        WeatherStatus::LightRainDay,
+        WeatherStatus::LightRainNight,
+      ),
+      (
+        65,
+        WeatherStatus::HeavyRainDay,
+        WeatherStatus::HeavyRainNight,
+      ),
+      (75, WeatherStatus::SnowDay, WeatherStatus::SnowNight),
+      (
+        82,
+        WeatherStatus::HeavyRainDay,
+        WeatherStatus::HeavyRainNight,
+      ),
+      (90, WeatherStatus::SnowDay, WeatherStatus::SnowNight),
+      (99, WeatherStatus::ThunderDay, WeatherStatus::ThunderNight),
+    ];
+
+    for (code, day, night) in cases {
+      assert_eq!(WeatherProvider::get_weather_status(code, true), day);
+      assert_eq!(WeatherProvider::get_weather_status(code, false), night);
+    }
+  }
 }
