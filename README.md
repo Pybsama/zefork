@@ -38,7 +38,7 @@ Rebranded and maintained by `zgndia` relative to upstream `glzr-io/zebar` `main`
 - **Floating island starter bar:** replaces `resources/starter/` (`styles.css`, `with-glazewm.html`, `zpack.json`) with a `48px` translucent rounded bar using `JetBrains Mono` / `Cascadia Code`, light and dark `prefers-color-scheme` themes, blue accents matching [GlazeFork](https://github.com/zgndia/glazefork), animated workspace pills, and live CPU/GPU readouts highlighted above `85%`.
 - **Urgency indicator for unfocused workspaces:** subscribes to GlazeFork's `window_urgency_changed` IPC event (and reconciles `isUrgent` flags across `currentWorkspaces`) so unfocused workspace pills breathe in the accent color until focused, respecting `prefers-reduced-motion: reduce`.
 - **First-run GlazeFork detection:** `AppSettings` detects both `glazefork` and `glazewm` on `PATH` when initializing `settings.json`, and points `$schema` and starter `repositoryUrl` to `zgndia/zefork`.
-- **CI, security & release automation:** adds Windows `cargo test` and `clippy::correctness` checks, weekly Dependabot updates, `cargo-audit` / `pnpm audit` workflows, upstream drift tracking, pinned action SHAs, `SHA256SUMS.txt`, and build provenance attestations.
+- **CI, security & release automation:** adds Windows `cargo test` (`21` workspace tests), `clippy::correctness`, and frontend package build checks, weekly Dependabot updates, `cargo-audit` / `pnpm audit` workflows, upstream drift tracking, pinned action SHAs, `SHA256SUMS.txt`, and build provenance attestations.
 
 ## Features
 
@@ -136,7 +136,6 @@ To upgrade later, run `scoop update glazefork/zefork`.
 
 - `gpuUsage` currently supports NVIDIA GPUs on Windows only.
 - Prebuilt GitHub Release installers cover Windows (`x64` and `arm64` MSI, unsigned); macOS and Linux require building from source.
-- `vanilla.html` and `with-komorebi.html` still use `40px` preset heights in `zpack.json` while sharing `styles.css` padding (`8px 14px 4px 14px`); `with-glazewm` is sized at `48px`.
 - On Windows, startup fails if the Microsoft Edge WebView2 Evergreen runtime is missing or outdated.
 
 ## Files and network

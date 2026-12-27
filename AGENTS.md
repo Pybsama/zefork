@@ -7,5 +7,12 @@
   $env:VERSION_NUMBER = '<semver>'
   cargo +nightly-2026-12-24 build --release --manifest-path packages/desktop/Cargo.toml
   ```
+- **CI verification checks:**
+  ```powershell
+  cargo +nightly-2026-12-24 fmt --check
+  cargo +nightly-2026-12-24 clippy --workspace --all-targets -- -D clippy::correctness
+  cargo +nightly-2026-12-24 test --workspace --lib --bins --tests
+  corepack pnpm run lint
+  ```
 - **Local rebuild & relaunch:** Stop running `zefork.exe` before rebuilding, then launch `target\release\zefork.exe` persistently via `Invoke-CimMethod -ClassName Win32_Process -MethodName Create`.
 - **Tauri 2.11+ ACL invariant:** Local widget windows served over `http://127.0.0.1:6124` require `AppManifest` command declarations, `capabilities/widget.json` (`remote.urls` for `http://127.0.0.1:*/*` and `http://localhost:*/*`), `capabilities/settings-ui.json`, and generated command permission files; omitting them causes blank CPU/GPU/RAM/weather widgets.

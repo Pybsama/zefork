@@ -26,14 +26,15 @@ npm i -g pnpm
 # Install dependencies.
 pnpm i
 
-# Start in development mode. (config: ~/.glzr/zebar/)
+# Start in development mode. (config: ~/.zefork/ (fallback: ~/.glzr/zebar/))
 pnpm dev
 ```
 
-Before submitting a PR, run the lint check and (if touching JS/TS) frontend build:
+Before submitting a PR, run the lint check, Rust tests, and (if touching JS/TS) frontend build:
 
 ```shell
 pnpm run lint
+cargo test --workspace --lib --bins --tests
 pnpm run --filter zebar --filter @zebar/settings-ui build
 ```
 
@@ -54,19 +55,19 @@ Zebar is split into 2 main packages:
 
 ### How to create a new provider?
 
-1. **Add the client-side logic for the provider.** Most providers simply subscribe to outputs sent from the Tauri backend (e.g. [`create-ip-provider.ts`](https://github.com/zgndia/zebar/tree/main/packages/client-api/src/providers/ip/create-ip-provider.ts)).
+1. **Add the client-side logic for the provider.** Most providers simply subscribe to outputs sent from the Tauri backend (e.g. [`create-ip-provider.ts`](https://github.com/zgndia/zefork/tree/main/packages/client-api/src/providers/ip/create-ip-provider.ts)).
 
-   1. Add a new provider under [`client-api/src/providers/<YOUR_PROVIDER>`](https://github.com/zgndia/zebar/tree/main/packages/client-api/src/providers).
-   2. Modify [`create-provider.ts`](https://github.com/zgndia/zebar/blob/main/packages/client-api/src/providers/create-provider.ts) to add the new provider to the `ProviderConfigMap` and `ProviderMap` types, and to create the provider in the switch statement within `createProvider`.
-   3. Export the provider's types from [`client-api/src/providers/index.ts`](https://github.com/zgndia/zebar/blob/main/packages/client-api/src/providers/index.ts).
+   1. Add a new provider under [`client-api/src/providers/<YOUR_PROVIDER>`](https://github.com/zgndia/zefork/tree/main/packages/client-api/src/providers).
+   2. Modify [`create-provider.ts`](https://github.com/zgndia/zefork/blob/main/packages/client-api/src/providers/create-provider.ts) to add the new provider to the `ProviderConfigMap` and `ProviderMap` types, and to create the provider in the switch statement within `createProvider`.
+   3. Export the provider's types from [`client-api/src/providers/index.ts`](https://github.com/zgndia/zefork/blob/main/packages/client-api/src/providers/index.ts).
 
 2. **Add the backend logic for the provider.**
 
-   1. Add the logic for the provider under [`desktop/src/providers/<YOUR_PROVIDER>`](https://github.com/zgndia/zebar/tree/main/packages/desktop/src/providers).
-   2. Add the provider's config to the [`ProviderConfig`](https://github.com/zgndia/zebar/blob/main/packages/desktop/src/providers/provider_config.rs) enum.
-   3. Add the provider's outputs to the [`ProviderOutput`](https://github.com/zgndia/zebar/blob/main/packages/desktop/src/providers/provider_output.rs) enum.
-   4. Add the provider to the switch statement in [`create_provider(...)`](https://github.com/zgndia/zebar/blob/main/packages/desktop/src/providers/provider_ref.rs).
-   5. Add the provider's exports to [`desktop/src/providers/mod.rs`](https://github.com/zgndia/zebar/blob/main/packages/desktop/src/providers/mod.rs).
+   1. Add the logic for the provider under [`desktop/src/providers/<YOUR_PROVIDER>`](https://github.com/zgndia/zefork/tree/main/packages/desktop/src/providers).
+   2. Add the provider's config to the [`ProviderConfig`](https://github.com/zgndia/zefork/blob/main/packages/desktop/src/providers/provider_config.rs) enum.
+   3. Add the provider's outputs to the [`ProviderOutput`](https://github.com/zgndia/zefork/blob/main/packages/desktop/src/providers/provider_output.rs) enum.
+   4. Add the provider to the switch statement in [`create_provider(...)`](https://github.com/zgndia/zefork/blob/main/packages/desktop/src/providers/provider_ref.rs).
+   5. Add the provider's exports to [`desktop/src/providers/mod.rs`](https://github.com/zgndia/zefork/blob/main/packages/desktop/src/providers/mod.rs).
 
 ### Using local `zebar` NPM package
 
