@@ -1,0 +1,5 @@
+[advisories]
+# RUSTSEC-2026-0258: h2 0.4.x is patched (>=0.4.21). h2 0.3.27 remains pinned
+# by rocket 0.5.1 -> hyper 0.14.32, which only binds loopback HTTP/1.1 without
+# TLS/HTTP2 in ZeFork's local asset server. Remove once rocket upgrades to hyper 1.
+ignore = ["RUSTSEC-2026-0258"]
