@@ -104,7 +104,7 @@ fn migrate_startup_config(config_dir: &Path) -> anyhow::Result<()> {
   // Create new settings with updated schema.
   let new_settings = AppSettingsValue {
     schema: Some(format!(
-        "https://github.com/glzr-io/zebar/raw/v{}/resources/settings-schema.json",
+        "https://github.com/zgndia/zefork/raw/v{}/resources/settings-schema.json",
       crate::app_settings::VERSION_NUMBER
     )),
     startup_configs: new_startup_configs,
@@ -154,7 +154,7 @@ fn migrate_widget_config(config_dir: &Path) -> anyhow::Result<()> {
     // Create a new pack config.
     let mut pack_config = WidgetPackConfig {
       schema: Some(format!(
-        "https://github.com/glzr-io/zebar/raw/v{}/resources/zpack-schema.json",
+        "https://github.com/zgndia/zefork/raw/v{}/resources/zpack-schema.json",
         crate::app_settings::VERSION_NUMBER
       )),
       name: sanitize_name(pack_dir_name),
@@ -424,11 +424,72 @@ mod tests {
     assert_eq!(round_trip, current);
   }
 
-  #[test]
-  fn apply_config_migrations_is_idempotent() {
+  fn migration_dir() -> PathBuf {
     let dir = std::env::temp_dir()
       .join(format!("zefork-mig-test-{}", uuid::Uuid::new_v4()));
     fs::create_dir_all(&dir).unwrap();
+    dir
+  }
+
+  #[test]
+  fn migrated_settings_use_the_zefork_schema() {
+    let dir = migration_dir();
+    let path = dir.join("settings.json");
+    fs::write(&path, r#"{"startupConfigs":["my-pack/bar.zebar.json"]}"#)
+      .unwrap();
+
+    super::migrate_startup_config(&dir).unwrap();
+    let settings: serde_json::Value =
+      super::read_and_parse_json(&path).unwrap();
+    fs::remove_dir_all(dir).unwrap();
+
+    assert_eq!(
+      settings["$schema"],
+      format!(
+        "https://github.com/zgndia/zefork/raw/v{}/resources/settings-schema.json",
+        crate::app_settings::VERSION_NUMBER
+      )
+    );
+    assert_eq!(settings["startupConfigs"][0]["widget"], "bar");
+  }
+
+  #[test]
+  fn migrated_widget_pack_uses_the_zefork_schema() {
+    let dir = migration_dir();
+    let pack = dir.join("my-pack");
+    fs::create_dir(&pack).unwrap();
+    fs::write(
+      pack.join("bar.zebar.json"),
+      r#"{
+        "htmlPath": "./bar.html",
+        "zOrder": "normal",
+        "shownInTaskbar": false,
+        "focused": false,
+        "resizable": false,
+        "transparent": true,
+        "defaultPlacements": []
+      }"#,
+    )
+    .unwrap();
+
+    super::migrate_widget_config(&dir).unwrap();
+    let config: serde_json::Value =
+      super::read_and_parse_json(&pack.join("zpack.json")).unwrap();
+    fs::remove_dir_all(dir).unwrap();
+
+    assert_eq!(
+      config["$schema"],
+      format!(
+        "https://github.com/zgndia/zefork/raw/v{}/resources/zpack-schema.json",
+        crate::app_settings::VERSION_NUMBER
+      )
+    );
+    assert_eq!(config["widgets"][0]["name"], "bar");
+  }
+
+  #[test]
+  fn apply_config_migrations_is_idempotent() {
+    let dir = migration_dir();
     let migration_file = dir.join(".migrations.json");
 
     apply_config_migrations(&dir, &migration_file).unwrap();
